@@ -5,6 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class DrinksViewModel(context: Context) : ViewModel() {
     private val dbHelper = DrinkDatabaseHelper(context)
@@ -17,6 +21,12 @@ class DrinksViewModel(context: Context) : ViewModel() {
     }
 
     fun loadDrinks() {
-        drinks = dbHelper.getAllDrinks()
+        // Загружаем данные в фоне
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                dbHelper.getAllDrinks()
+            }
+            drinks = result
+        }
     }
 }
